@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://webor.dev/site-manage.protocol.json",
   "title": "Webor site-manage protocol",
-  "description": "JSON request/response over the site-manage Unix socket. Auth is SO_PEERCRED (site Linux uid), not tokens.",
+  "description": "JSON request/response over the site-manage Unix socket. Auth is SO_PEERCRED (site Linux uid), not tokens. Callers may mutate only themselves or sites they created (managed_by). Zones are dashboard-only.",
   "version": 1,
   "socket": "/run/webor/site-manage.sock",
   "env": "WEBOR_MANAGE_SOCKET",
@@ -44,49 +44,85 @@
     }
   },
   "ops": {
-    "Status": { "args": {} },
+    "Status": {
+      "args": {
+        "site": { "type": "string", "description": "optional managed tenant; omit for self" }
+      }
+    },
     "SetMaintenance": {
       "args": {
+        "site": { "type": "string", "description": "optional managed tenant; omit for self" },
         "enabled": { "type": "boolean" },
         "message": { "type": "string", "description": "optional; stored for Status only" }
       }
     },
     "SetEnabled": {
       "args": {
+        "site": { "type": "string", "description": "optional managed tenant; omit for self" },
         "enabled": { "type": "boolean" },
         "route": { "type": "string", "description": "optional route name; omit for whole site" }
       }
     },
     "AddSubdomain": {
       "args": {
-        "name": { "type": "string", "description": "full hostname label.apex or just label" }
+        "name": {
+          "type": "string",
+          "description": "single label or label.<zoneRoot>; stamps managed_by=caller, parent=zoneRoot; never sets zone"
+        }
       }
     },
-    "ListSubdomains": { "args": {} },
-    "DNSCheck": { "args": {} },
-    "SetHTTPS": { "args": { "enabled": { "type": "boolean" } } },
-    "CronEnable": { "args": { "job": { "type": "string" } } },
-    "CronDisable": { "args": { "job": { "type": "string" } } },
-    "CronStatus": { "args": { "job": { "type": "string" } } },
-    "ProcessStart": { "args": { "job": { "type": "string" } } },
-    "ProcessStop": { "args": { "job": { "type": "string" } } },
-    "ProcessRestart": { "args": { "job": { "type": "string" } } },
-    "ProcessStatus": { "args": { "job": { "type": "string" } } },
+    "ListSubdomains": {
+      "args": {},
+      "description": "Managers see only managed_by=self under zone root; apex/zone see all direct children"
+    },
+    "DNSCheck": {
+      "args": { "site": { "type": "string" } }
+    },
+    "SetHTTPS": {
+      "args": {
+        "site": { "type": "string" },
+        "enabled": { "type": "boolean" }
+      }
+    },
+    "CronEnable": {
+      "args": { "site": { "type": "string" }, "job": { "type": "string" } }
+    },
+    "CronDisable": {
+      "args": { "site": { "type": "string" }, "job": { "type": "string" } }
+    },
+    "CronStatus": {
+      "args": { "site": { "type": "string" }, "job": { "type": "string" } }
+    },
+    "ProcessStart": {
+      "args": { "site": { "type": "string" }, "job": { "type": "string" } }
+    },
+    "ProcessStop": {
+      "args": { "site": { "type": "string" }, "job": { "type": "string" } }
+    },
+    "ProcessRestart": {
+      "args": { "site": { "type": "string" }, "job": { "type": "string" } }
+    },
+    "ProcessStatus": {
+      "args": { "site": { "type": "string" }, "job": { "type": "string" } }
+    },
     "SetSecret": {
       "args": {
+        "site": { "type": "string" },
         "key": { "type": "string" },
         "value": { "type": "string" }
       }
     },
     "TailLogs": {
       "args": {
+        "site": { "type": "string" },
         "file": { "type": "string", "description": "log basename under site logs/" },
         "bytes": { "type": "integer", "description": "max bytes from end; default 65536, max 1048576" }
       }
     }
   },
   "out_of_scope": [
-    "create unrelated sites",
+    "create or promote zones (dashboard only)",
+    "manage unmarked dashboard siblings",
     "delete-with-data",
     "mint deploy tokens",
     "change limits",

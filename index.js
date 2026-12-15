@@ -55,29 +55,39 @@ export function client(opts = {}) {
     })
   }
 
+  function withSite(args, site) {
+    const out = { ...(args || {}) }
+    if (site) out.site = site
+    return out
+  }
+
   return {
     call,
-    status: () => call('Status'),
-    setMaintenance: (enabled, message = '') =>
-      call('SetMaintenance', { enabled: !!enabled, message }),
-    setEnabled: (enabled, route) => {
+    status: (site) => call('Status', withSite({}, site)),
+    setMaintenance: (enabled, message = '', site) =>
+      call('SetMaintenance', withSite({ enabled: !!enabled, message }, site)),
+    setEnabled: (enabled, route, site) => {
       const args = { enabled: !!enabled }
       if (route) args.route = route
-      return call('SetEnabled', args)
+      return call('SetEnabled', withSite(args, site))
     },
     addSubdomain: (name) => call('AddSubdomain', { name }),
     listSubdomains: () => call('ListSubdomains'),
-    dnsCheck: () => call('DNSCheck'),
-    setHTTPS: (enabled) => call('SetHTTPS', { enabled: !!enabled }),
-    cronEnable: (job) => call('CronEnable', { job }),
-    cronDisable: (job) => call('CronDisable', { job }),
-    cronStatus: (job) => call('CronStatus', { job }),
-    processStart: (job) => call('ProcessStart', { job }),
-    processStop: (job) => call('ProcessStop', { job }),
-    processRestart: (job) => call('ProcessRestart', { job }),
-    processStatus: (job) => call('ProcessStatus', { job }),
-    setSecret: (key, value) => call('SetSecret', { key, value }),
-    tailLogs: (file, bytes = 65536) => call('TailLogs', { file, bytes }),
+    dnsCheck: (site) => call('DNSCheck', withSite({}, site)),
+    setHTTPS: (enabled, site) =>
+      call('SetHTTPS', withSite({ enabled: !!enabled }, site)),
+    cronEnable: (job, site) => call('CronEnable', withSite({ job }, site)),
+    cronDisable: (job, site) => call('CronDisable', withSite({ job }, site)),
+    cronStatus: (job, site) => call('CronStatus', withSite({ job }, site)),
+    processStart: (job, site) => call('ProcessStart', withSite({ job }, site)),
+    processStop: (job, site) => call('ProcessStop', withSite({ job }, site)),
+    processRestart: (job, site) =>
+      call('ProcessRestart', withSite({ job }, site)),
+    processStatus: (job, site) => call('ProcessStatus', withSite({ job }, site)),
+    setSecret: (key, value, site) =>
+      call('SetSecret', withSite({ key, value }, site)),
+    tailLogs: (file, bytes = 65536, site) =>
+      call('TailLogs', withSite({ file, bytes }, site)),
   }
 }
 
