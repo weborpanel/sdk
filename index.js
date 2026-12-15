@@ -2,7 +2,7 @@
 import net from 'node:net'
 import process from 'node:process'
 
-export const DEFAULT_SOCKET = '/run/webor/site-manage.sock'
+export const DEFAULT_SOCKET = '/run/webor/panel/site-manage.sock'
 export const ENV_SOCKET = 'WEBOR_MANAGE_SOCKET'
 
 /**
@@ -71,7 +71,11 @@ export function client(opts = {}) {
       if (route) args.route = route
       return call('SetEnabled', withSite(args, site))
     },
-    addSubdomain: (name) => call('AddSubdomain', { name }),
+    addSubdomain: (name, serve) => {
+      const args = { name }
+      if (serve) args.serve = serve
+      return call('AddSubdomain', args)
+    },
     listSubdomains: () => call('ListSubdomains'),
     dnsCheck: (site) => call('DNSCheck', withSite({}, site)),
     setHTTPS: (enabled, site) =>

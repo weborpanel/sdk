@@ -4,7 +4,7 @@
   "title": "Webor site-manage protocol",
   "description": "JSON request/response over the site-manage Unix socket. Auth is SO_PEERCRED (site Linux uid), not tokens. Callers may mutate only themselves or sites they created (managed_by). Zones are dashboard-only.",
   "version": 1,
-  "socket": "/run/webor/site-manage.sock",
+  "socket": "/run/webor/panel/site-manage.sock",
   "env": "WEBOR_MANAGE_SOCKET",
   "request": {
     "type": "object",
@@ -68,6 +68,11 @@
         "name": {
           "type": "string",
           "description": "single label or label.<zoneRoot>; stamps managed_by=caller, parent=zoneRoot; never sets zone"
+        },
+        "serve": {
+          "type": "string",
+          "enum": ["static", "proxy"],
+          "description": "static (default): Caddy file_server on public/. proxy: whole-host reverse_proxy to the manager's app route port (no local unit)"
         }
       }
     },
