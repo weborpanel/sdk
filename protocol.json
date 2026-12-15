@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://webor.dev/site-manage.protocol.json",
+  "title": "Webor site-manage protocol",
+  "description": "JSON request/response over the site-manage Unix socket. Auth is SO_PEERCRED (site Linux uid), not tokens.",
+  "version": 1,
+  "socket": "/run/webor/site-manage.sock",
+  "env": "WEBOR_MANAGE_SOCKET",
+  "request": {
+    "type": "object",
+    "required": ["v", "op"],
+    "properties": {
+      "v": { "const": 1 },
+      "op": {
+        "enum": [
+          "Status",
+          "SetMaintenance",
+          "SetEnabled",
+          "AddSubdomain",
+          "ListSubdomains",
+          "DNSCheck",
+          "SetHTTPS",
+          "CronEnable",
+          "CronDisable",
+          "CronStatus",
+          "ProcessStart",
+          "ProcessStop",
+          "ProcessRestart",
+          "ProcessStatus",
+          "SetSecret",
+          "TailLogs"
+        ]
+      },
+      "args": { "type": "object" }
+    }
+  },
+  "response": {
+    "type": "object",
+    "required": ["ok"],
+    "properties": {
+      "ok": { "type": "boolean" },
+      "error": { "type": "string" },
+      "result": { "type": "object" }
+    }
+  },
+  "ops": {
+    "Status": { "args": {} },
+    "SetMaintenance": {
+      "args": {
+        "enabled": { "type": "boolean" },
+        "message": { "type": "string", "description": "optional; stored for Status only" }
+      }
+    },
+    "SetEnabled": {
+      "args": {
+        "enabled": { "type": "boolean" },
+        "route": { "type": "string", "description": "optional route name; omit for whole site" }
+      }
+    },
+    "AddSubdomain": {
+      "args": {
+        "name": { "type": "string", "description": "full hostname label.apex or just label" }
+      }
+    },
+    "ListSubdomains": { "args": {} },
+    "DNSCheck": { "args": {} },
+    "SetHTTPS": { "args": { "enabled": { "type": "boolean" } } },
+    "CronEnable": { "args": { "job": { "type": "string" } } },
+    "CronDisable": { "args": { "job": { "type": "string" } } },
+    "CronStatus": { "args": { "job": { "type": "string" } } },
+    "ProcessStart": { "args": { "job": { "type": "string" } } },
+    "ProcessStop": { "args": { "job": { "type": "string" } } },
+    "ProcessRestart": { "args": { "job": { "type": "string" } } },
+    "ProcessStatus": { "args": { "job": { "type": "string" } } },
+    "SetSecret": {
+      "args": {
+        "key": { "type": "string" },
+        "value": { "type": "string" }
+      }
+    },
+    "TailLogs": {
+      "args": {
+        "file": { "type": "string", "description": "log basename under site logs/" },
+        "bytes": { "type": "integer", "description": "max bytes from end; default 65536, max 1048576" }
+      }
+    }
+  },
+  "out_of_scope": [
+    "create unrelated sites",
+    "delete-with-data",
+    "mint deploy tokens",
+    "change limits",
+    "backups",
+    "Adminer",
+    "panel domain/listen",
+    "ApplyUpdate",
+    "EnsurePostgres/MariaDB"
+  ]
+}
