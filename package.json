@@ -1,6 +1,6 @@
 {
   "name": "@weborpanel/sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Webor site-manage client for apps running as the site Linux user",
   "type": "module",
   "main": "./index.js",

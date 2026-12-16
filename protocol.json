@@ -8,9 +8,14 @@
   "env": "WEBOR_MANAGE_SOCKET",
   "request": {
     "type": "object",
-    "required": ["v", "op"],
+    "required": [
+      "v",
+      "op"
+    ],
     "properties": {
-      "v": { "const": 1 },
+      "v": {
+        "const": 1
+      },
       "op": {
         "enum": [
           "Status",
@@ -20,58 +25,79 @@
           "ListSubdomains",
           "DNSCheck",
           "SetHTTPS",
-          "CronEnable",
-          "CronDisable",
-          "CronStatus",
-          "ProcessStart",
-          "ProcessStop",
-          "ProcessRestart",
-          "ProcessStatus",
-          "SetSecret",
-          "TailLogs"
+          "SetSecret"
         ]
       },
-      "args": { "type": "object" }
+      "args": {
+        "type": "object"
+      }
     }
   },
   "response": {
     "type": "object",
-    "required": ["ok"],
+    "required": [
+      "ok"
+    ],
     "properties": {
-      "ok": { "type": "boolean" },
-      "error": { "type": "string" },
-      "result": { "type": "object" }
+      "ok": {
+        "type": "boolean"
+      },
+      "error": {
+        "type": "string"
+      },
+      "result": {
+        "type": "object"
+      }
     }
   },
   "ops": {
     "Status": {
       "args": {
-        "site": { "type": "string", "description": "optional managed tenant; omit for self" }
+        "site": {
+          "type": "string",
+          "description": "optional managed tenant; omit for self"
+        }
       }
     },
     "SetMaintenance": {
       "args": {
-        "site": { "type": "string", "description": "optional managed tenant; omit for self" },
-        "enabled": { "type": "boolean" },
-        "message": { "type": "string", "description": "optional; stored for Status only" }
+        "site": {
+          "type": "string",
+          "description": "optional managed tenant; omit for self"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string",
+          "description": "optional; stored for Status only"
+        }
       }
     },
     "SetEnabled": {
       "args": {
-        "site": { "type": "string", "description": "optional managed tenant; omit for self" },
-        "enabled": { "type": "boolean" },
-        "route": { "type": "string", "description": "optional route name; omit for whole site" }
+        "site": {
+          "type": "string",
+          "description": "optional managed tenant; omit for self"
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "whole site only; changing one route is panel-only"
+        }
       }
     },
     "AddSubdomain": {
       "args": {
         "name": {
           "type": "string",
-          "description": "single label or label.<zoneRoot>; stamps managed_by=caller, parent=zoneRoot; never sets zone"
+          "description": "single label or label.<zoneRoot>; stamps managed_by=caller, parent=zoneRoot, https=true (unless the panel is in lab mode); never sets zone"
         },
         "serve": {
           "type": "string",
-          "enum": ["static", "proxy"],
+          "enum": [
+            "static",
+            "proxy"
+          ],
           "description": "static (default): Caddy file_server on public/. proxy: whole-host reverse_proxy to the manager's app route port (no local unit)"
         }
       }
@@ -81,53 +107,45 @@
       "description": "Managers see only managed_by=self under zone root; apex/zone see all direct children"
     },
     "DNSCheck": {
-      "args": { "site": { "type": "string" } }
+      "args": {
+        "site": {
+          "type": "string"
+        }
+      }
     },
     "SetHTTPS": {
       "args": {
-        "site": { "type": "string" },
-        "enabled": { "type": "boolean" }
+        "site": {
+          "type": "string"
+        },
+        "enabled": {
+          "const": true,
+          "description": "only true is accepted; disable HTTPS from the panel"
+        }
       }
-    },
-    "CronEnable": {
-      "args": { "site": { "type": "string" }, "job": { "type": "string" } }
-    },
-    "CronDisable": {
-      "args": { "site": { "type": "string" }, "job": { "type": "string" } }
-    },
-    "CronStatus": {
-      "args": { "site": { "type": "string" }, "job": { "type": "string" } }
-    },
-    "ProcessStart": {
-      "args": { "site": { "type": "string" }, "job": { "type": "string" } }
-    },
-    "ProcessStop": {
-      "args": { "site": { "type": "string" }, "job": { "type": "string" } }
-    },
-    "ProcessRestart": {
-      "args": { "site": { "type": "string" }, "job": { "type": "string" } }
-    },
-    "ProcessStatus": {
-      "args": { "site": { "type": "string" }, "job": { "type": "string" } }
     },
     "SetSecret": {
       "args": {
-        "site": { "type": "string" },
-        "key": { "type": "string" },
-        "value": { "type": "string" }
-      }
-    },
-    "TailLogs": {
-      "args": {
-        "site": { "type": "string" },
-        "file": { "type": "string", "description": "log basename under site logs/" },
-        "bytes": { "type": "integer", "description": "max bytes from end; default 65536, max 1048576" }
+        "site": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
       }
     }
   },
   "out_of_scope": [
     "create or promote zones (dashboard only)",
     "manage unmarked dashboard siblings",
+    "long-running processes (panel only)",
+    "cron jobs (panel only)",
+    "change one route (panel only)",
+    "disable HTTPS (panel only)",
+    "read site logs (panel only)",
     "delete-with-data",
     "mint deploy tokens",
     "change limits",

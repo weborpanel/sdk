@@ -67,9 +67,10 @@ export function client(opts = {}) {
     setMaintenance: (enabled, message = '', site) =>
       call('SetMaintenance', withSite({ enabled: !!enabled, message }, site)),
     setEnabled: (enabled, route, site) => {
-      const args = { enabled: !!enabled }
-      if (route) args.route = route
-      return call('SetEnabled', withSite(args, site))
+      if (route) {
+        return Promise.reject(new Error('change a route from the panel'))
+      }
+      return call('SetEnabled', withSite({ enabled: !!enabled }, site))
     },
     addSubdomain: (name, serve) => {
       const args = { name }
@@ -78,20 +79,14 @@ export function client(opts = {}) {
     },
     listSubdomains: () => call('ListSubdomains'),
     dnsCheck: (site) => call('DNSCheck', withSite({}, site)),
-    setHTTPS: (enabled, site) =>
-      call('SetHTTPS', withSite({ enabled: !!enabled }, site)),
-    cronEnable: (job, site) => call('CronEnable', withSite({ job }, site)),
-    cronDisable: (job, site) => call('CronDisable', withSite({ job }, site)),
-    cronStatus: (job, site) => call('CronStatus', withSite({ job }, site)),
-    processStart: (job, site) => call('ProcessStart', withSite({ job }, site)),
-    processStop: (job, site) => call('ProcessStop', withSite({ job }, site)),
-    processRestart: (job, site) =>
-      call('ProcessRestart', withSite({ job }, site)),
-    processStatus: (job, site) => call('ProcessStatus', withSite({ job }, site)),
+    setHTTPS: (enabled, site) => {
+      if (!enabled) {
+        return Promise.reject(new Error('disable HTTPS from the panel'))
+      }
+      return call('SetHTTPS', withSite({ enabled: true }, site))
+    },
     setSecret: (key, value, site) =>
       call('SetSecret', withSite({ key, value }, site)),
-    tailLogs: (file, bytes = 65536, site) =>
-      call('TailLogs', withSite({ file, bytes }, site)),
   }
 }
 
