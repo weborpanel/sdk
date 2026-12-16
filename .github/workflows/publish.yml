@@ -18,21 +18,17 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           registry-url: "https://registry.npmjs.org"
 
-      - name: Publish version from tag
+      - name: Stage version from tag
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           set -euo pipefail
+          npm install -g npm@11
           VERSION="${GITHUB_REF_NAME#v}"
           npm version "$VERSION" --no-git-tag-version --allow-same-version
-          if npm view "@weborpanel/sdk@${VERSION}" version >/dev/null 2>&1; then
-            echo "@weborpanel/sdk@${VERSION} is already on npm"
-            exit 0
-          fi
-          # First version is published once by hand (npm cannot OIDC a package
-          # that does not exist yet). Later tags use a trusted publisher, or
-          # NPM_TOKEN if that secret is set.
-          npm publish --access public --provenance
+          # Stages only. A maintainer approves with 2FA (npm stage approve, or
+          # npmjs.com → Staged packages). Requires secret NPM_TOKEN on this repo.
+          npm stage publish --access public --provenance
