@@ -1,6 +1,6 @@
 {
   "name": "@weborpanel/sdk",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Webor site-manage client for apps running as the site Linux user",
   "type": "module",
   "main": "./index.js",
@@ -11,6 +11,9 @@
     "node": ">=18"
   },
   "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/weborpanel/sdk.git"
