@@ -13,7 +13,7 @@ await c.setMaintenance(true, 'Upgrading', 'bakingo.example.com')
 
 Default socket: `/run/webor/panel/site-manage.sock` (or `WEBOR_MANAGE_SOCKET`).
 
-Auth is `SO_PEERCRED`. You may only mutate **yourself** or tenants stamped `managed_by` you. Zones are dashboard-only. New subdomains are created with HTTPS on. Turning HTTPS off, changing one route, cron, processes, and reading logs are panel-only.
+Auth is `SO_PEERCRED`. You may only mutate **yourself** or tenants stamped `managed_by` you. Zones are dashboard-only. New subdomains are created with HTTPS on. Turning HTTPS off, changing one route, cron, processes, secrets, and reading logs are panel-only.
 
 See [protocol.json](protocol.json) for the full op list.
 

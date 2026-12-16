@@ -85,8 +85,6 @@ export function client(opts = {}) {
       }
       return call('SetHTTPS', withSite({ enabled: true }, site))
     },
-    setSecret: (key, value, site) =>
-      call('SetSecret', withSite({ key, value }, site)),
   }
 }
 

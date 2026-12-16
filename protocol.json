@@ -24,8 +24,7 @@
           "AddSubdomain",
           "ListSubdomains",
           "DNSCheck",
-          "SetHTTPS",
-          "SetSecret"
+          "SetHTTPS"
         ]
       },
       "args": {
@@ -123,24 +122,12 @@
           "description": "only true is accepted; disable HTTPS from the panel"
         }
       }
-    },
-    "SetSecret": {
-      "args": {
-        "site": {
-          "type": "string"
-        },
-        "key": {
-          "type": "string"
-        },
-        "value": {
-          "type": "string"
-        }
-      }
     }
   },
   "out_of_scope": [
     "create or promote zones (dashboard only)",
     "manage unmarked dashboard siblings",
+    "site secrets (panel only)",
     "long-running processes (panel only)",
     "cron jobs (panel only)",
     "change one route (panel only)",
